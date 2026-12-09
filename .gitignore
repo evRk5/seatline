@@ -1,0 +1,9 @@
+.env
+.local/
+target/
+.idea/
+*.iml
+__pycache__/
+
+/build-api.log
+/host-build.log

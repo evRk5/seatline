@@ -1,0 +1,66 @@
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+  cache:
+    redis:
+      time-to-live: ${seatline.redis.seat-map-ttl:2s}
+      key-prefix: '${seatline.redis.seat-map-prefix:seatmap:}'
+      cache-null-values: false
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+      timeout: ${REDIS_COMMAND_TIMEOUT:1s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:1s}
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:kafka:9092}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: 'false'
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        request.timeout.ms: '5000'
+        delivery.timeout.ms: '10000'
+        max.block.ms: '5000'
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${ISSUER}
+          jwk-set-uri: ${JWK_URI}
+          audiences: seatline-api
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: seatline-ui
+      use-pkce-with-authorization-code-grant: 'true'
+relay:
+  delay-ms: 200
+seatline:
+  kafka:
+    confirmed-topic: seatline.booking-confirmed.v1
+    dead-letter-topic: seatline.booking-confirmed.v1.dlt
+    partitions: 3
+    replication-factor: ${KAFKA_TOPIC_REPLICAS:1}
+    retry-delay-ms: 2000
+    max-retries: 3
+    ticket-group: ticket-issuance-v1
+  redis:
+    seat-map-jitter-percent: 15
+    hold-attempt-prefix: 'hold-attempts:'

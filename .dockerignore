@@ -1,0 +1,7 @@
+.env
+.local/
+target/
+.idea/
+*.iml
+__pycache__/
+.git
